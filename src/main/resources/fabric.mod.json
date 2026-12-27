@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "plusclans",
+  "version": "0.1.0",
+  "name": "Plus Clans",
+  "environment": "*",
+  "entrypoints": { "main": ["plusvibe.clans.PlusClans"] },
+  "depends": { "minecraft": "1.21.11", "fabricloader": ">=0.19.0", "fabric-api": "*", "java": ">=21" }
+}
