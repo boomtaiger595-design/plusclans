@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": ["DGD", "GDG", "DGD"],
+  "key": { "D": "minecraft:diamond_block", "G": "minecraft:gold_block" },
+  "result": { "id": "plusclans:clan_block", "count": 1 }
+}
