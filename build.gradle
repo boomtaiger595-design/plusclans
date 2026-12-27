@@ -1,7 +1,7 @@
 plugins {
     id 'net.fabricmc.fabric-loom-remap' version '1.17.19'
 }
-version = '0.1.0'
+version = '0.2.0'
 group = 'plusvibe'
 dependencies {
     minecraft 'com.mojang:minecraft:1.21.11'
