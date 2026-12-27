@@ -56,6 +56,7 @@ public class PlusClans implements ModInitializer {
         ServerLifecycleEvents.SERVER_STARTED.register(Clans::syncTeams);
         Protection.register();
         Border.register();
+        GunMobs.register();
 
         CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> {
             dispatcher.register(Commands.literal("accept").executes(c -> Clans.accept(c.getSource().getPlayerOrException())));
