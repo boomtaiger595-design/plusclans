@@ -27,6 +27,11 @@ import plusvibe.clans.ClanData.Member;
 public final class Clans {
     static final int RADIUS = 100;
     static final int LIMIT = 8;
+    static final int NAME_LIMIT = 12;
+
+    private static String shortName(String name) {
+        return name.length() > NAME_LIMIT ? name.substring(0, NAME_LIMIT) : name;
+    }
     /** invited player uuid -> clan id */
     private static final Map<String, String> INVITES = new HashMap<>();
 
@@ -87,7 +92,7 @@ public final class Clans {
         members.add(new Member(player.getStringUUID(), player.getScoreboardName(), "owner"));
         ClanData data = ClanData.get(server);
         data.clans.add(new Clan(UUID.randomUUID().toString().substring(0, 8),
-                player.getScoreboardName() + "'s clan", "white", dim(player.level()), pos.immutable(), members));
+                shortName(player.getScoreboardName()), "white", dim(player.level()), pos.immutable(), members));
         data.setDirty();
         syncTeams(server);
         tell(player, "Clan created! Right-click the block to manage it.");
@@ -135,6 +140,7 @@ public final class Clans {
 
     static void handle(ServerPlayer player, Net.Action action) {
         MinecraftServer server = server(player);
+        if (Auth.isLocked(player)) return;
         Clan clan = atBlock(server, player.level(), action.pos());
         if (clan == null || action.pos().distToCenterSqr(player.getX(), player.getY(), player.getZ()) > 100) return;
         if (!isOwner(clan, player)) {
@@ -144,8 +150,8 @@ public final class Clans {
         String reply;
         if (action.rename()) {
             String name = action.text().trim();
-            if (name.isEmpty() || name.length() > 24) {
-                reply = "Name must be 1-24 characters.";
+            if (name.isEmpty() || name.length() > NAME_LIMIT) {
+                reply = "Name must be 1-12 characters.";
             } else {
                 clan.name = name;
                 reply = "Clan renamed.";
@@ -257,6 +263,7 @@ public final class Clans {
                     team.setColor(color == null ? ChatFormatting.WHITE : color);
                     String icon = m.role().equals("owner") ? "\u2654 " : m.role().equals("warrior") ? "\u2694 " : "";
                     team.setPlayerPrefix(Component.literal(icon));
+                    team.setDisplayName(Component.literal(shortName(clan.name)));
                 }
                 board.addPlayerToTeam(m.name(), team);
             }

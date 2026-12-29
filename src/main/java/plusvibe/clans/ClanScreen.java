@@ -9,6 +9,9 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class ClanScreen extends Screen {
     private static final int W = 300;
     private static final int H = 180;
@@ -16,6 +19,50 @@ public class ClanScreen extends Screen {
     private Net.View view;
     private EditBox commandBox;
     private EditBox nameBox;
+
+    private static final String[] COMMANDS = {"/add", "/promote", "/kick", "/color"};
+    private static final String[] ROLES = {"member", "warrior"};
+    private static final int ROWS = 8;
+    private int selected;
+    private String lastTyped = "";
+
+    /** Possible values of the word being typed. */
+    private List<String> suggestions() {
+        List<String> out = new ArrayList<>();
+        if (commandBox == null || !commandBox.isFocused()) return out;
+        String text = commandBox.getValue();
+        String[] parts = text.split(" ", -1);
+        String word = parts[parts.length - 1].toLowerCase();
+        List<String> options = new ArrayList<>();
+        String cmd = parts[0].toLowerCase();
+        if (parts.length == 1) {
+            options.addAll(List.of(COMMANDS));
+            if (!word.isEmpty() && !word.startsWith("/")) word = "/" + word;
+        } else if (parts.length == 2 && cmd.endsWith("color")) {
+            for (ChatFormatting f : ChatFormatting.values()) if (f.isColor()) options.add(f.getName());
+        } else if (parts.length == 2 && cmd.endsWith("add") && minecraft.getConnection() != null) {
+            for (var info : minecraft.getConnection().getOnlinePlayers()) {
+                String name = info.getProfile().name();
+                if (!view.names().contains(name)) options.add(name);
+            }
+        } else if (parts.length == 2 && (cmd.endsWith("kick") || cmd.endsWith("promote"))) {
+            for (int i = 0; i < view.names().size(); i++) {
+                if (!view.roles().get(i).equals("owner")) options.add(view.names().get(i));
+            }
+        } else if (parts.length == 3 && (cmd.endsWith("add") || cmd.endsWith("promote"))) {
+            options.addAll(List.of(ROLES));
+        }
+        for (String option : options) {
+            if (option.toLowerCase().startsWith(word) && !option.equalsIgnoreCase(word)) out.add(option);
+        }
+        return out;
+    }
+
+    private void complete(String value) {
+        String text = commandBox.getValue();
+        commandBox.setValue(text.substring(0, text.lastIndexOf(' ') + 1) + value + " ");
+        selected = 0;
+    }
 
     public ClanScreen(Net.View view) {
         super(Component.literal("Clan"));
@@ -39,7 +86,7 @@ public class ClanScreen extends Screen {
                 .bounds(left + W - 44, top + 19, 36, 20).build());
 
         nameBox = new EditBox(font, left + 8, top + H - 28, 130, 18, Component.literal("Clan name"));
-        nameBox.setMaxLength(24);
+        nameBox.setMaxLength(12);
         nameBox.setValue(view.name());
         addRenderableWidget(nameBox);
         addRenderableWidget(Button.builder(Component.literal("Save"), b -> rename())
@@ -58,6 +105,21 @@ public class ClanScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
+        List<String> list = suggestions();
+        if (!list.isEmpty()) {
+            if (event.key() == 258) { // Tab
+                complete(list.get(Math.floorMod(selected, list.size())));
+                return true;
+            }
+            if (event.key() == 264) { // Down
+                selected = Math.floorMod(selected + 1, list.size());
+                return true;
+            }
+            if (event.key() == 265) { // Up
+                selected = Math.floorMod(selected - 1, list.size());
+                return true;
+            }
+        }
         if (event.key() == 257 || event.key() == 335) { // Enter
             if (commandBox.isFocused()) {
                 runCommand();
@@ -91,6 +153,23 @@ public class ClanScreen extends Screen {
         }
         g.drawWordWrap(font, Component.literal(view.message()), left + 8, top + 48, 170, 0xFFFFFF55);
         g.drawString(font, "Clan name:", left + 8, top + H - 40, 0xFFAAAAAA);
+
+        // drawn last so it covers the rest of the menu
+        if (!commandBox.getValue().equals(lastTyped)) {
+            lastTyped = commandBox.getValue();
+            selected = 0;
+        }
+        List<String> list = suggestions();
+        if (!list.isEmpty()) {
+            int index = Math.floorMod(selected, list.size());
+            int first = Math.max(0, index - ROWS + 1);
+            int rows = Math.min(ROWS, list.size());
+            g.fill(left + 8, top + 39, left + 148, top + 40 + rows * 12, 0xFF000000);
+            for (int i = 0; i < rows; i++) {
+                g.drawString(font, list.get(first + i), left + 12, top + 42 + i * 12,
+                        first + i == index ? 0xFFFFFF55 : 0xFFAAAAAA);
+            }
+        }
     }
 
     @Override

@@ -34,6 +34,35 @@ public final class Net {
         }
     }
 
+    public record Locked(boolean locked) implements CustomPacketPayload {
+        public static final Type<Locked> TYPE = new Type<>(Identifier.fromNamespaceAndPath(PlusClans.ID, "locked"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Locked> CODEC = CustomPacketPayload.codec(
+                (p, buf) -> buf.writeBoolean(p.locked),
+                buf -> new Locked(buf.readBoolean()));
+
+        @Override
+        public Type<Locked> type() {
+            return TYPE;
+        }
+    }
+
+    public record Stats(int pvpKills, int pvpDeaths, int pveKills, int pveDeaths) implements CustomPacketPayload {
+        public static final Type<Stats> TYPE = new Type<>(Identifier.fromNamespaceAndPath(PlusClans.ID, "stats"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Stats> CODEC = CustomPacketPayload.codec(
+                (p, buf) -> {
+                    buf.writeVarInt(p.pvpKills);
+                    buf.writeVarInt(p.pvpDeaths);
+                    buf.writeVarInt(p.pveKills);
+                    buf.writeVarInt(p.pveDeaths);
+                },
+                buf -> new Stats(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt()));
+
+        @Override
+        public Type<Stats> type() {
+            return TYPE;
+        }
+    }
+
     public record Action(BlockPos pos, boolean rename, String text) implements CustomPacketPayload {
         public static final Type<Action> TYPE = new Type<>(Identifier.fromNamespaceAndPath(PlusClans.ID, "action"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Action> CODEC = CustomPacketPayload.codec(
