@@ -3,6 +3,8 @@ package plusvibe.clans;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.EquipmentSlot;
+import plusvibe.clans.mixin.client.PostEffectInvoker;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.resources.Identifier;
@@ -14,8 +16,21 @@ public class PlusClansClient implements ClientModInitializer {
 
     private static boolean locked;
 
+    /** Creeper vision while the PNV helmet is worn. */
+    private static void creeperVision(Minecraft client) {
+        Identifier creeper = Identifier.withDefaultNamespace("creeper");
+        boolean wear = client.player != null && Gear.isPnv(client.player.getItemBySlot(EquipmentSlot.HEAD));
+        boolean active = creeper.equals(client.gameRenderer.currentPostEffect());
+        if (wear && !active) {
+            ((PostEffectInvoker) client.gameRenderer).plusclans$setPostEffect(creeper);
+        } else if (!wear && active && client.getCameraEntity() == client.player) {
+            client.gameRenderer.clearPostEffect();
+        }
+    }
+
     @Override
     public void onInitializeClient() {
+        ClientTickEvents.END_CLIENT_TICK.register(PlusClansClient::creeperVision);
         ClientPlayNetworking.registerGlobalReceiver(Net.Locked.TYPE, (payload, context) -> locked = payload.locked());
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> locked = false);
         ClientTickEvents.START_CLIENT_TICK.register(client -> {
