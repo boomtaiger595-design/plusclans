@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "half=lower": {
+   "model": "plusclans:block/large_marijuana_bottom"
+  },
+  "half=upper": {
+   "model": "plusclans:block/large_marijuana_top"
+  }
+ }
+}

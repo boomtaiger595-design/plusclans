@@ -3,6 +3,11 @@ package plusvibe.clans;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.BiomeColors;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.core.particles.ParticleTypes;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
+import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.minecraft.world.entity.EquipmentSlot;
 import plusvibe.clans.mixin.client.PostEffectInvoker;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -31,6 +36,26 @@ public class PlusClansClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ClientTickEvents.END_CLIENT_TICK.register(PlusClansClient::creeperVision);
+
+        BlockRenderLayerMap.putBlocks(ChunkSectionLayer.CUTOUT, Goods.MARIJUANA, Goods.LARGE_MARIJUANA);
+        ColorProviderRegistry.BLOCK.register((state, world, pos, tintIndex) ->
+                        world != null && pos != null ? BiomeColors.getAverageGrassColor(world, pos) : 0xFF7CBD6B,
+                Goods.MARIJUANA, Goods.LARGE_MARIJUANA);
+
+        // cigarette smoke: three puffs that live 3 seconds
+        ClientPlayNetworking.registerGlobalReceiver(Net.Smoke.TYPE, (smoke, context) -> {
+            Minecraft client = context.client();
+            var random = net.minecraft.util.RandomSource.create();
+            for (int i = 0; i < 3; i++) {
+                var particle = client.particleEngine.createParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                        smoke.x() + (random.nextDouble() - 0.5) * 0.15, smoke.y() + i * 0.08,
+                        smoke.z() + (random.nextDouble() - 0.5) * 0.15, 0, 0.03, 0);
+                if (particle != null) {
+                    particle.setLifetime(60);
+                    particle.scale(0.3F);
+                }
+            }
+        });
         ClientPlayNetworking.registerGlobalReceiver(Net.Locked.TYPE, (payload, context) -> locked = payload.locked());
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> locked = false);
         ClientTickEvents.START_CLIENT_TICK.register(client -> {

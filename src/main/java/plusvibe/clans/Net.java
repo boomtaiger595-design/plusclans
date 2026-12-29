@@ -46,6 +46,22 @@ public final class Net {
         }
     }
 
+    public record Smoke(double x, double y, double z) implements CustomPacketPayload {
+        public static final Type<Smoke> TYPE = new Type<>(Identifier.fromNamespaceAndPath(PlusClans.ID, "smoke"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Smoke> CODEC = CustomPacketPayload.codec(
+                (p, buf) -> {
+                    buf.writeDouble(p.x);
+                    buf.writeDouble(p.y);
+                    buf.writeDouble(p.z);
+                },
+                buf -> new Smoke(buf.readDouble(), buf.readDouble(), buf.readDouble()));
+
+        @Override
+        public Type<Smoke> type() {
+            return TYPE;
+        }
+    }
+
     public record Stats(int pvpKills, int pvpDeaths, int pveKills, int pveDeaths) implements CustomPacketPayload {
         public static final Type<Stats> TYPE = new Type<>(Identifier.fromNamespaceAndPath(PlusClans.ID, "stats"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Stats> CODEC = CustomPacketPayload.codec(

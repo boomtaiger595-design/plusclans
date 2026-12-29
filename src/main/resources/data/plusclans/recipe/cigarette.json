@@ -1,0 +1,11 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "ingredients": [
+  "minecraft:paper",
+  "plusclans:dried_marijuana"
+ ],
+ "result": {
+  "id": "plusclans:cigarette",
+  "count": 1
+ }
+}

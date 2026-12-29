@@ -1,1 +1,7 @@
-{ "block.plusclans.clan_block": "Clan Block" }
+{
+ "item.plusclans.cigarette": "Сигарета",
+ "item.plusclans.dried_marijuana": "Сушёная марихуана",
+ "block.plusclans.marijuana": "Марихуана",
+ "block.plusclans.large_marijuana": "Высокая марихуана",
+ "block.plusclans.clan_block": "Clan Block"
+}

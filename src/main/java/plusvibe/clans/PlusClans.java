@@ -62,6 +62,8 @@ public class PlusClans implements ModInitializer {
         PayloadTypeRegistry.playS2C().register(Net.Locked.TYPE, Net.Locked.CODEC);
         Auth.register();
         Gear.register();
+        PayloadTypeRegistry.playS2C().register(Net.Smoke.TYPE, Net.Smoke.CODEC);
+        Goods.register();
 
         CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> {
             dispatcher.register(Commands.literal("accept").executes(c -> Clans.accept(c.getSource().getPlayerOrException())));

@@ -2,7 +2,7 @@
   "required": true,
   "package": "plusvibe.clans.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["AuthCommandMixin", "DecorationMixin", "DestroyMixin", "DispenserMixin", "EffectMixin", "ExplosionMixin", "FarmMixin", "FireMixin", "FluidMixin", "PistonMixin", "ProjectileMixin"],
+  "mixins": ["AuthCommandMixin", "DecorationMixin", "DestroyMixin", "DispenserMixin", "EffectMixin", "ExplosionMixin", "FarmMixin", "FernSwapMixin", "FireMixin", "FluidMixin", "PistonMixin", "ProjectileMixin"],
   "client": ["client.NameTagMixin", "client.PostEffectInvoker"],
   "injectors": { "defaultRequire": 1 }
 }
