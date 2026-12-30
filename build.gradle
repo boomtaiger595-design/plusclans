@@ -1,7 +1,7 @@
 plugins {
     id 'net.fabricmc.fabric-loom-remap' version '1.17.19'
 }
-version = '0.7.0'
+version = '0.8.0'
 group = 'plusvibe'
 dependencies {
     minecraft 'com.mojang:minecraft:1.21.11'
@@ -16,4 +16,14 @@ java {
 tasks.withType(JavaCompile).configureEach {
     options.release = 21
     options.encoding = 'UTF-8'
+}
+// sources are uploaded as one src.zip (GitHub web upload takes under 100 files at a time)
+if (file('src.zip').exists()) {
+    delete 'unpacked'
+    copy {
+        from zipTree('src.zip')
+        into 'unpacked'
+    }
+    sourceSets.main.java.srcDirs = ['unpacked/src/main/java']
+    sourceSets.main.resources.srcDirs = ['unpacked/src/main/resources']
 }
